@@ -84,6 +84,8 @@ export type ComposeConfig = {
             restart: string;
             volumes: string[];
             devices: string[];
+            sysctls?: string[];
+            post_start?: Array<{ command: string; user?: string }>;
         };
     };
 };

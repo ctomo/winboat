@@ -105,8 +105,17 @@
                 </button>
             </div>
 
-            <div v-else>
+            <div v-else-if="winboat.containerActionLoading.value">
                 <x-throbber class="w-16 h-16"></x-throbber>
+            </div>
+            <div
+                v-if="winboat.containerActionError.value"
+                class="bg-red-950/50 border border-red-800/50 rounded-lg px-4 py-3 mt-3 w-full text-red-300 text-sm break-words"
+            >
+                <div class="flex items-start gap-2">
+                    <Icon icon="line-md:alert" class="size-5 shrink-0 mt-0.5"></Icon>
+                    <span>{{ winboat.containerActionError.value }}</span>
+                </div>
             </div>
         </x-card>
 

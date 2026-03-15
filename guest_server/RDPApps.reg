@@ -18,3 +18,16 @@ Windows Registry Editor Version 5.00
 
     ; Disable "Do you want your PC to be discoverable" prompt after each host system reboot
     [HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Network\NewNetworkWindowOff]
+
+    ; --- RDP Session Stability ---
+
+    ; Auto-terminate disconnected sessions after 30 seconds (in milliseconds)
+    ; Prevents stale sessions from blocking new connections
+    [HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services]
+    "MaxDisconnectionTime"=dword:00007530
+    "fResetBroken"=dword:00000001
+
+    ; RemoteApp: wait 5 seconds before logging off after last app closes
+    ; Gives time for reconnection without immediate logoff
+    [HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services]
+    "RemoteAppLogoffTimeLimit"=dword:00001388

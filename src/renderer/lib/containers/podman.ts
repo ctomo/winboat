@@ -44,7 +44,8 @@ type PodmanInfo = {
     version: object;
 };
 
-const COMPOSE_ENV_VARS = { PODMAN_COMPOSE_PROVIDER: "podman-compose", PODMAN_COMPOSE_WARNING_LOGS: "false" };
+// Use docker-compose v2 as provider for post_start lifecycle hook support (podman-compose lacks this)
+const COMPOSE_ENV_VARS = { PODMAN_COMPOSE_PROVIDER: "docker-compose", PODMAN_COMPOSE_WARNING_LOGS: "false" };
 
 export class PodmanContainer extends ContainerManager {
     defaultCompose = PODMAN_DEFAULT_COMPOSE;

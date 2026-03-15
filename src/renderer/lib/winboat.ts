@@ -233,6 +233,7 @@ export class Winboat {
     isUpdatingGuestServer: Ref<boolean> = ref(false);
     containerStatus: Ref<ContainerStatus> = ref(ContainerStatus.EXITED);
     containerActionLoading: Ref<boolean> = ref(false);
+    containerActionError: Ref<string | null> = ref(null);
     rdpConnected: Ref<boolean> = ref(false);
     metrics: Ref<Metrics> = ref<Metrics>({
         cpu: {
@@ -482,57 +483,33 @@ export class Winboat {
         }, QMP_WAIT_MS);
     }
 
-    async startContainer() {
-        logger.info("Starting WinBoat container...");
+    async #runContainerAction(label: string, fn: () => Promise<void>) {
+        logger.info(`${label} WinBoat container...`);
         this.containerActionLoading.value = true;
+        this.containerActionError.value = null;
         try {
-            await this.containerMgr!.container("start");
+            await fn();
+            logger.info(`Successfully: ${label}`);
         } catch (e) {
-            logger.error("There was an error performing the container action.");
-            logger.error(e);
-            throw e;
+            const msg = e instanceof Error ? e.message : String(e);
+            logger.error(`Error during ${label}: ${msg}`);
+            this.containerActionError.value = msg;
+        } finally {
+            this.containerActionLoading.value = false;
         }
-        logger.info("Successfully started WinBoat container");
-        this.containerActionLoading.value = false;
     }
 
-    async stopContainer() {
-        logger.info("Stopping WinBoat container...");
-        this.containerActionLoading.value = true;
-        await this.containerMgr!.container("stop");
-        logger.info("Successfully stopped WinBoat container");
-        this.containerActionLoading.value = false;
-    }
-
+    // Use compose up for start/restart to pick up config changes and recreate the container if needed
+    async startContainer() { await this.#runContainerAction("Starting", () => this.containerMgr!.compose("up")); }
+    async stopContainer() { await this.#runContainerAction("Stopping", () => this.containerMgr!.container("stop")); }
     async restartContainer() {
-        logger.info("Restarting WinBoat container...");
-        this.containerActionLoading.value = true;
-        try {
-            await this.containerMgr!.container("restart");
-        } catch (e) {
-            logger.error("There was an error restarting the container.");
-            logger.error(e);
-            throw e;
-        }
-        logger.info("Successfully restarted WinBoat container");
-        this.containerActionLoading.value = false;
+        await this.#runContainerAction("Restarting", async () => {
+            await this.containerMgr!.container("stop");
+            await this.containerMgr!.compose("up");
+        });
     }
-
-    async pauseContainer() {
-        logger.info("Pausing WinBoat container...");
-        this.containerActionLoading.value = true;
-        await this.containerMgr!.container("pause");
-        logger.info("Successfully paused WinBoat container");
-        this.containerActionLoading.value = false;
-    }
-
-    async unpauseContainer() {
-        logger.info("Unpausing WinBoat container...");
-        this.containerActionLoading.value = true;
-        await this.containerMgr!.container("unpause");
-        logger.info("Successfully unpaused WinBoat container");
-        this.containerActionLoading.value = false;
-    }
+    async pauseContainer() { await this.#runContainerAction("Pausing", () => this.containerMgr!.container("pause")); }
+    async unpauseContainer() { await this.#runContainerAction("Unpausing", () => this.containerMgr!.container("unpause")); }
 
     // TODO: refactor / possibly remove this
     /** 

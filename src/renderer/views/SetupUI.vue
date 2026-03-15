@@ -215,9 +215,9 @@
                                         >✔</span
                                     >
                                     <span v-else class="text-red-500">✘</span>
-                                    Podman Compose installed
+                                    Docker Compose installed
                                     <a
-                                        href="https://github.com/containers/podman-compose?tab=readme-ov-file#installation"
+                                        href="https://docs.docker.com/compose/install/standalone/"
                                         @click="openAnchorLink"
                                         target="_blank"
                                         class="text-violet-400 hover:underline ml-1"
@@ -917,7 +917,7 @@ const $router = useRouter();
 const specs = ref<Specs>({ ...defaultSpecs });
 const currentStepIdx = ref(0);
 const currentStep = computed(() => steps[currentStepIdx.value]);
-const installFolder = ref(path.join(os.homedir(), "winboat"));
+const installFolder = ref(path.join(os.homedir(), ".local", "share", "winboat"));
 const windowsVersion = ref<WindowsVersionKey>("11");
 const windowsLanguage = ref("English");
 const customIsoPath = ref("");
@@ -1058,7 +1058,9 @@ function selectInstallFolder() {
         .then(result => {
             if (!result.canceled && result.filePaths.length > 0) {
                 const selectedPath = result.filePaths[0];
-                const finalPath = path.join(selectedPath, "winboat");
+                const finalPath = path.basename(selectedPath) === "winboat"
+                    ? selectedPath
+                    : path.join(selectedPath, "winboat");
                 console.log("Install path selected:", finalPath);
                 installFolder.value = finalPath;
             }

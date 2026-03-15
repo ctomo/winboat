@@ -19,7 +19,7 @@ export const PODMAN_DEFAULT_COMPOSE: ComposeConfig = {
                 PASSWORD: "MyWindowsPassword",
                 HOME: "${HOME}",
                 LANGUAGE: "English",
-                NETWORK: "user",
+                NETWORK: "Y",
                 USER_PORTS: "7148",
                 HOST_PORTS: "7149",
                 ARGUMENTS: "-qmp tcp:0.0.0.0:7149,server,wait=off",
@@ -38,9 +38,22 @@ export const PODMAN_DEFAULT_COMPOSE: ComposeConfig = {
             volumes: [
                 "data:/storage",
                 "${HOME}:/shared",
+                "/dev/bus/usb:/dev/bus/usb", // QEMU Dynamic USB Passthrough
                 "./oem:/oem",
             ],
-            devices: ["/dev/kvm", "/dev/bus/usb"],
+            devices: ["/dev/kvm"],
+            sysctls: ["net.ipv4.ip_forward=1"],
+            // Workaround: Podman rootless with pasta injects port-mapped traffic as locally-generated,
+            // which traverses the OUTPUT chain, not PREROUTING. dockur's configureNAT() only sets
+            // PREROUTING rules, so port forwarding to the VM breaks. We add OUTPUT chain DNAT rules
+            // to fix this. See: https://github.com/dockur/windows/issues/952
+            post_start: [
+                {
+                    command:
+                        '/bin/sh -c \'for i in $(seq 1 30); do VM_IP=$(iptables -t nat -L PREROUTING -n 2>/dev/null | grep -oP "to:\\K[0-9.]+" | head -1); if [ -n "$VM_IP" ]; then iptables -t nat -I OUTPUT -p tcp --dport 7148 -j DNAT --to-destination $VM_IP:7148; iptables -t nat -I OUTPUT -p tcp --dport 3389 -j DNAT --to-destination $VM_IP:3389; iptables -t nat -I OUTPUT -p udp --dport 3389 -j DNAT --to-destination $VM_IP:3389; exit 0; fi; sleep 2; done\'',
+                    user: "root",
+                },
+            ],
         },
     },
 };
