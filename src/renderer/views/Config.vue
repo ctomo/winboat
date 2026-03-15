@@ -333,23 +333,24 @@
         <div>
             <x-label class="mb-4 text-neutral-300">General</x-label>
             <div class="flex flex-col gap-4">
-                <!-- Display Scaling -->
-                <ConfigCard
+                <!-- Client-Side Scaling (disabled: FreeRDP /scale is buggy — cursor misalignment,
+                     window clipping, fullscreen conflicts. See https://github.com/FreeRDP/FreeRDP/issues/9687) -->
+                <!-- <ConfigCard
                     class="relative z-10"
                     icon="uil:scaling-right"
-                    title="Display Scaling"
-                    desc="Controls how large the display scaling is."
+                    title="Client-Side Scaling"
+                    desc="FreeRDP upscales the received image locally. Fast, but may look blurry."
                     type="dropdown"
                     unit="%"
                     :options="[Number(100), 140, 180]"
                     v-model:value="wbConfig.config.scale"
-                />
+                /> -->
 
-                <!-- Application Scaling -->
+                <!-- Server-Side DPI Scaling -->
                 <ConfigCard
                     icon="uil:apps"
-                    title="Application Scaling"
-                    desc="Controls how large the application scaling is.."
+                    title="Windows DPI Scaling"
+                    desc="Windows renders at a higher DPI. Sharp output, but uses more bandwidth."
                     type="number"
                     :step="10"
                     :min="100"

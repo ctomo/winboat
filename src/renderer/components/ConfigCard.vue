@@ -46,10 +46,10 @@
             <template v-else-if="props.type === 'dropdown'">
                 <x-select
                     class="w-20"
-                    @change="(e: any) => (value = e.detail.newValue)"
+                    @change="(e: any) => (value = Number(e.detail.newValue))"
                 >
                     <x-menu>
-                        <x-menuitem v-for="(opt, key) in props.options" :value="opt" :key="key" :toggled="value === opt">
+                        <x-menuitem v-for="(opt, key) in props.options" :value="opt" :key="key" :toggled="Number(value) === opt">
                             <x-label>{{ opt }}{{ props.unit ?? '' }}</x-label>
                         </x-menuitem>
                     </x-menu>
